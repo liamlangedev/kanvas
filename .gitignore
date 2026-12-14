@@ -1,0 +1,18 @@
+# Lokale Daten (SQLite, Bilder, Workflow-Skripte) — nie ins Repo.
+.thoughtloom-data/
+*.sqlite3
+*.sqlite3-journal
+# Sidecar des aktiven Workflows; liegt neben dem Store, auch bei --store-Pfad
+# ausserhalb von .thoughtloom-data/.
+*.workflows.json
+
+# Rust-Build-Artefakte (mehrere GB).
+target/
+
+# Steno-Werkzeug: nur der Import-Cache.
+__pycache__/
+*.pyc
+*.pyo
+
+# System
+.DS_Store
