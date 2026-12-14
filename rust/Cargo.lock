@@ -1268,6 +1268,63 @@ dependencies = [
 ]
 
 [[package]]
+name = "kanvas-core"
+version = "0.1.0"
+dependencies = [
+ "chrono",
+ "rhai",
+ "rusqlite",
+ "serde",
+ "serde_json",
+ "toml",
+ "uuid",
+]
+
+[[package]]
+name = "kanvas-input"
+version = "0.1.0"
+dependencies = [
+ "serde_json",
+]
+
+[[package]]
+name = "kanvas-kartei"
+version = "0.1.0"
+dependencies = [
+ "chrono",
+ "kanvas-core",
+ "rusqlite",
+ "serde",
+ "serde_json",
+ "uuid",
+]
+
+[[package]]
+name = "kanvas-render"
+version = "0.1.0"
+dependencies = [
+ "ab_glyph",
+ "bytemuck",
+ "chrono",
+ "egui",
+ "egui-wgpu",
+ "egui-winit",
+ "image",
+ "kanvas-core",
+ "kanvas-input",
+ "kanvas-kartei",
+ "naga",
+ "pollster",
+ "raw-window-handle",
+ "rusqlite",
+ "serde_json",
+ "sha2",
+ "uuid",
+ "wgpu",
+ "winit",
+]
+
+[[package]]
 name = "khronos-egl"
 version = "6.0.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -2650,63 +2707,6 @@ dependencies = [
  "proc-macro2",
  "quote",
  "syn 3.0.6",
-]
-
-[[package]]
-name = "thoughtloom-core"
-version = "0.1.0"
-dependencies = [
- "chrono",
- "rhai",
- "rusqlite",
- "serde",
- "serde_json",
- "toml",
- "uuid",
-]
-
-[[package]]
-name = "thoughtloom-input"
-version = "0.1.0"
-dependencies = [
- "serde_json",
-]
-
-[[package]]
-name = "thoughtloom-kartei"
-version = "0.1.0"
-dependencies = [
- "chrono",
- "rusqlite",
- "serde",
- "serde_json",
- "thoughtloom-core",
- "uuid",
-]
-
-[[package]]
-name = "thoughtloom-render"
-version = "0.1.0"
-dependencies = [
- "ab_glyph",
- "bytemuck",
- "chrono",
- "egui",
- "egui-wgpu",
- "egui-winit",
- "image",
- "naga",
- "pollster",
- "raw-window-handle",
- "rusqlite",
- "serde_json",
- "sha2",
- "thoughtloom-core",
- "thoughtloom-input",
- "thoughtloom-kartei",
- "uuid",
- "wgpu",
- "winit",
 ]
 
 [[package]]

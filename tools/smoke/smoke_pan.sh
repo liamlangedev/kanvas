@@ -16,9 +16,9 @@
 # (-70,-50) — der Inhalt folgt der Maus (`Camera::pan_pixels`).
 set -u
 ROOT="$(CDPATH= cd -- "$(dirname -- "$0")/../.." && pwd)"
-BIN="$ROOT/rust/target/debug/thoughtloom-render"
+BIN="$ROOT/rust/target/debug/kanvas-render"
 DISP="${DISPLAY:-:79}"
-WORK=$(mktemp -d /tmp/thoughtloom-pan-XXXXXX)
+WORK=$(mktemp -d /tmp/kanvas-pan-XXXXXX)
 STORE="$WORK/store.sqlite3"
 LOG="$WORK/render.log"
 
@@ -71,7 +71,7 @@ RPID=$!
 # Auf den ersten Frame warten (lavapipe ist langsam): Fenstertitel als Sonde.
 for i in $(seq 1 120); do
   sleep 1
-  WIN=$(DISPLAY=$DISP xdotool search --name "thoughtloom" 2>/dev/null | head -1)
+  WIN=$(DISPLAY=$DISP xdotool search --name "kanvas" 2>/dev/null | head -1)
   [ -n "$WIN" ] && break
 done
 sleep 6

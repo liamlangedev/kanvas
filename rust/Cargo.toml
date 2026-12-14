@@ -1,10 +1,10 @@
 [workspace]
 resolver = "2"
 members = [
-    "thoughtloom-core",
-    "thoughtloom-render",
-    "thoughtloom-input",
-    "thoughtloom-kartei",
+    "kanvas-core",
+    "kanvas-render",
+    "kanvas-input",
+    "kanvas-kartei",
 ]
 
 [workspace.package]

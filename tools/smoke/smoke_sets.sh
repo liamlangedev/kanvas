@@ -7,16 +7,16 @@
 # Command-Zeile, dann der Befehl, dann Enter) — derselbe Weg wie im Betrieb.
 #
 # Wichtig: die Kartei-DB liegt laut `KarteiSession::open_default()` in
-# `.thoughtloom-data/kartei.sqlite3` **relativ zum Arbeitsverzeichnis**. Der
+# `.kanvas-data/kartei.sqlite3` **relativ zum Arbeitsverzeichnis**. Der
 # Renderer wird deshalb aus dem Temp-Verzeichnis gestartet, damit der Lauf
 # nichts ins Repository schreibt; `--store` bekommt den absoluten Pfad.
 set -u
 ROOT="$(CDPATH= cd -- "$(dirname -- "$0")/../.." && pwd)"
-BIN="$ROOT/rust/target/debug/thoughtloom-render"
+BIN="$ROOT/rust/target/debug/kanvas-render"
 DISP="${DISPLAY:-:80}"
-WORK=$(mktemp -d /tmp/thoughtloom-sets-XXXXXX)
+WORK=$(mktemp -d /tmp/kanvas-sets-XXXXXX)
 STORE="$WORK/store.sqlite3"
-KDIR="$WORK/.thoughtloom-data"
+KDIR="$WORK/.kanvas-data"
 KDB="$KDIR/kartei.sqlite3"
 LOG="$WORK/render.log"
 
@@ -71,7 +71,7 @@ RPID=$!
 WIN=""
 for _ in $(seq 1 120); do
   sleep 1
-  WIN=$(DISPLAY=$DISP xdotool search --name "thoughtloom" 2>/dev/null | head -1)
+  WIN=$(DISPLAY=$DISP xdotool search --name "kanvas" 2>/dev/null | head -1)
   [ -n "$WIN" ] && break
 done
 sleep 6

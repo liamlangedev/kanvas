@@ -1,0 +1,53 @@
+[package]
+name = "kanvas-render"
+version = "0.1.0"
+edition = "2021"
+description = "Rust-Renderer der kanvas-Oberflaeche: winit + wgpu, gebatchte Rechtecke fuer 10^5 Nodes, Grid-Culling, LOD, dirty-getriebene Frames"
+license = "MIT"
+
+[dependencies]
+# Der Kern liefert Store-Zugriff, Modelle, Kamera und den Spatial-Grid-Index.
+kanvas-core = { path = "../kanvas-core" }
+# Kartei-Lernstand (FSRS, due cards, live Aufloesung) fuer Ctrl+K.
+kanvas-kartei = { path = "../kanvas-kartei" }
+# Eingabe-Vertrag des inputd-Links (JSON-Zeilen ueber UNIX-Socket) fuer
+# `src/input.rs`; ohne `--input-socket` bleibt der Renderer davon unberuehrt.
+kanvas-input = { path = "../kanvas-input" }
+# Dispatcher-Tabellen (`chords.json`): reines JSON-Lesen ohne Derive.
+serde_json = "1"
+# Phase 6.1 Medienimport (`src/media.rs`): SHA-256-Dateinamen und uuid4-IDs.
+sha2 = "0.10"
+uuid = { version = "1", features = ["v4"] }
+# Bild-Anzeige (`src/image.rs`): Dekodierung der importierten Bilddateien.
+# Nur die Formate, die auch `media.rs` als Suffix kennt und die `image`
+# dekodieren kann; kein WebP (braeuchte `image-webp`) und kein SVG.
+image = { version = "0.25", default-features = false, features = [
+    "png",
+    "jpeg",
+    "gif",
+    "bmp",
+] }
+wgpu = "30.0.1"
+winit = "0.30.13"
+pollster = "1.0"
+bytemuck = { version = "1.25", features = ["derive"] }
+raw-window-handle = "0.6"
+# Text: reine Rust-OpenType-Schrift (Parsen, Metriken, CPU-Rasterisierung)
+# fuer den Glyph-Atlas in `src/text.rs`. Keine UI-Abhaengigkeit.
+egui = "0.36"
+egui-wgpu = "0.36"
+egui-winit = "0.36"
+ab_glyph = "0.2"
+# Datum fuer den Kartei-Browser (Faelligkeit, FSRS-Vorschau); gleiche Version
+# wie in kanvas-core/kanvas-kartei.
+chrono = "0.4"
+
+[dev-dependencies]
+# Nur fuer den Medienimport-Test (Temp-Store mit Schema v6 aufbauen).
+rusqlite = { version = "0.40", features = ["bundled"] }
+# Stub-Device (`wgpu::Device::noop`) fuer den `ImageCache`-Test: der Test
+# prueft das Anlegen von Textur und Bind-Group, ohne echte GPU.
+wgpu = { version = "30.0.1", features = ["noop"] }
+# WGSL-Regression: alle Shader parsen + validieren (Fehler kaemen sonst erst
+# zur Laufzeit auf der GPU beim Nutzer).
+naga = { version = "30", default-features = false, features = ["wgsl-in"] }

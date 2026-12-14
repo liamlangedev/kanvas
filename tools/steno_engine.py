@@ -205,7 +205,7 @@ class Translator:
             return 0, ""  # unbekannt: Steno-Fehler, nichts tippen
         j, raw = match
         if isinstance(raw, str) and raw.startswith("/"):
-            # thoughtloom-Token (user.json): kein Systemtext
+            # kanvas-Token (user.json): kein Systemtext
             self.segments.append((j, "", self._glue, self._cap,
                                   self._lower))
             return 0, ""

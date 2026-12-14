@@ -16,9 +16,9 @@
 # anspringt, waere gruen, ohne dass ein Bild gezeichnet wurde.
 set -u
 ROOT="$(CDPATH= cd -- "$(dirname -- "$0")/../.." && pwd)"
-BIN="$ROOT/rust/target/debug/thoughtloom-render"
+BIN="$ROOT/rust/target/debug/kanvas-render"
 DISP="${DISPLAY:-:81}"
-WORK=$(mktemp -d /tmp/thoughtloom-webp-XXXXXX)
+WORK=$(mktemp -d /tmp/kanvas-webp-XXXXXX)
 STORE="$WORK/store.sqlite3"
 SHOT="$WORK/schuss.png"
 LOG="$WORK/render.log"
@@ -108,7 +108,7 @@ RPID=$!
 WIN=""
 for _ in $(seq 1 120); do
   sleep 1
-  WIN=$(DISPLAY=$DISP xdotool search --name "thoughtloom" 2>/dev/null | head -1)
+  WIN=$(DISPLAY=$DISP xdotool search --name "kanvas" 2>/dev/null | head -1)
   [ -n "$WIN" ] && break
 done
 sleep 6

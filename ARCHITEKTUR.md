@@ -1,4 +1,4 @@
-# Architektur — thoughtloom
+# Architektur — kanvas
 
 Notiz-Canvas auf einer räumlichen Karte. Ein Fenster, ein Store, ein
 Eingabekanal. Alles was hier steht, ist der aktuelle Stand des Codes — es gibt
@@ -11,12 +11,12 @@ Rust-Workspace in `rust/` (`rust/Cargo.toml`). Vier Crates, klare Richtung:
 
 | Crate | Rolle | Hängt ab von |
 |---|---|---|
-| `thoughtloom-core` | Store-Zugriff (lesend und schreibend), Modelle, Snapshot, Kamera, Spatial-Grid, Canvas-Sitzung, Rhai-Workflows | — |
-| `thoughtloom-kartei` | Lernstand: FSRS-6, eigene Lern-DB, Live-Auflösung der Karten gegen den Graph | `core` |
-| `thoughtloom-input` | Eingabe-Vertrag: inputd-Link (JSON-Zeilen über UNIX-Socket) | — |
-| `thoughtloom-render` | Fenster (`winit`), GPU (`wgpu`), Szene, Text, Kartei-Oberfläche, Chord-Dispatcher | `core`, `kartei`, `input` |
+| `kanvas-core` | Store-Zugriff (lesend und schreibend), Modelle, Snapshot, Kamera, Spatial-Grid, Canvas-Sitzung, Rhai-Workflows | — |
+| `kanvas-kartei` | Lernstand: FSRS-6, eigene Lern-DB, Live-Auflösung der Karten gegen den Graph | `core` |
+| `kanvas-input` | Eingabe-Vertrag: inputd-Link (JSON-Zeilen über UNIX-Socket) | — |
+| `kanvas-render` | Fenster (`winit`), GPU (`wgpu`), Szene, Text, Kartei-Oberfläche, Chord-Dispatcher | `core`, `kartei`, `input` |
 
-### `thoughtloom-core`
+### `kanvas-core`
 
 | Modul | Inhalt |
 |---|---|
@@ -32,7 +32,7 @@ Rust-Workspace in `rust/` (`rust/Cargo.toml`). Vier Crates, klare Richtung:
 | `workflow_persistence.rs` | Sidecar des aktiven Workflows (`store.workflows.json`) |
 | `workspace_io.rs` | Raum-Export/Import als selbstbeschreibendes JSON |
 
-### `thoughtloom-kartei`
+### `kanvas-kartei`
 
 | Modul | Inhalt |
 |---|---|
@@ -43,7 +43,7 @@ Rust-Workspace in `rust/` (`rust/Cargo.toml`). Vier Crates, klare Richtung:
 | `model.rs` | Karte, Region, Kartenform, Node-Darstellung |
 | `live.rs` | Karte → lebender Graph (`GraphView`, `bounding_box`, `scene_for_card`) |
 
-### `thoughtloom-render`
+### `kanvas-render`
 
 | Modul | Inhalt |
 |---|---|
@@ -65,7 +65,7 @@ Rust-Workspace in `rust/` (`rust/Cargo.toml`). Vier Crates, klare Richtung:
 
 ## Daten
 
-Alles unter `.thoughtloom-data/` (gitignored, lokale Daten):
+Alles unter `.kanvas-data/` (gitignored, lokale Daten):
 
 | Pfad | Rolle |
 |---|---|
@@ -76,18 +76,18 @@ Alles unter `.thoughtloom-data/` (gitignored, lokale Daten):
 | `media/<sha256>.<ext>` | importierte Bilder |
 
 Der Store-Pfad ist über `--store` überschreibbar, Standard
-`.thoughtloom-data/store.sqlite3`.
+`.kanvas-data/store.sqlite3`.
 
 ## Externe Verträge
 
 Nichts hiervon darf ohne Absprache umbenannt oder verschoben werden.
 
 1. **inputd-Link** — `lapwing-desktop` besitzt das Steno-Device exklusiv und
-   schickt Strokes als JSON-Zeilen über `$XDG_RUNTIME_DIR/thoughtloom-input.sock`.
-   Wire-Format: ein JSON-Objekt pro Zeile (`thoughtloom-input/src/message.rs`).
+   schickt Strokes als JSON-Zeilen über `$XDG_RUNTIME_DIR/kanvas-input.sock`.
+   Wire-Format: ein JSON-Objekt pro Zeile (`kanvas-input/src/message.rs`).
    Der Renderer hängt sich mit `--input-socket` an; ohne den Schalter braucht er
    keinen Daemon.
-2. **Chord-Atlas** — `rust/thoughtloom-render/chords.json` wird vom Daemon gelesen. Der Daemon kann den Checkout über `$LAPWING_THOUGHTLOOM_ROOT` kennen; der Atlas selbst liegt im Repository.
+2. **Chord-Atlas** — `rust/kanvas-render/chords.json` wird vom Daemon gelesen. Der Daemon kann den Checkout über `$LAPWING_KANVAS_ROOT` kennen; der Atlas selbst liegt im Repository.
 3. **Steno-Übersetzung** — passiert **im Daemon**, nicht hier: Lapwing-Wörter-
    bücher und Formatter liegen in `lapwing-desktop/rust/lapwing-desktop/src/engine.rs`.
    `tools/steno_engine.py` ist ein historisches Python-Werkzeug und wird vom
@@ -111,8 +111,8 @@ Nichts hiervon darf ohne Absprache umbenannt oder verschoben werden.
 
 ## Kanonischer Start
 
-Vom Repository-Wurzelverzeichnis immer `./thoughtloom` verwenden. Der Wrapper ruft
-`cargo run --release --manifest-path rust/Cargo.toml -p thoughtloom-render` auf,
+Vom Repository-Wurzelverzeichnis immer `./kanvas` verwenden. Der Wrapper ruft
+`cargo run --release --manifest-path rust/Cargo.toml -p kanvas-render` auf,
 setzt das Arbeitsverzeichnis **selbst** auf die Repo-Wurzel und baut den
 aktuellen Quellstand vor jedem Start; dadurch wird kein veraltetes
 `target/debug`- oder `target/release`-Binary versehentlich gestartet. Der
@@ -120,31 +120,31 @@ Desktop-Launcher und `Super+G` verwenden denselben Wrapper.
 
 Das Arbeitsverzeichnis ist bindend: Store (`DEFAULT_DB_REL_PATH`) und Lern-DB
 (`KarteiSession::open_default`) werden relativ dazu aufgelöst. Ein direkter
-Start aus `rust/` heraus zeigt deshalb auf `rust/.thoughtloom-data/` und bricht mit
+Start aus `rust/` heraus zeigt deshalb auf `rust/.kanvas-data/` und bricht mit
 `Store nicht gefunden` ab — aus Rofi unsichtbar, weil dessen Start stdout/stderr
 verwirft.
 
 Zum Bedienen: `../lapwing-desktop/LERNEN.md`. Zum Quelltext: `CODEMAP.md`.
-Der sichere Einstieg ohne lokale Store-Änderungen ist `./thoughtloom --synthetic 20`.
+Der sichere Einstieg ohne lokale Store-Änderungen ist `./kanvas --synthetic 20`.
 ## Build und Test
 
 ```bash
 cd rust
 cargo build --workspace
 cargo test  --workspace
-cargo build --release          # binary: rust/target/release/thoughtloom-render
+cargo build --release          # binary: rust/target/release/kanvas-render
 ```
 
 315 Unit-/Integrationstests (168 render, 86 core, 45 kartei, 2 + 14
-`thoughtloom-input` inkl. `tests/protocol.rs`), dazu 5 Doc-Tests (3 core, je 1
+`kanvas-input` inkl. `tests/protocol.rs`), dazu 5 Doc-Tests (3 core, je 1
 input/kartei) — gesamt 320. Shader werden per `naga` validiert
 (`gpu.rs::shader_tests`) — ein Build allein prüft WGSL nicht.
 
 ```bash
-cargo run -p thoughtloom-render -- --help
-cargo run -p thoughtloom-render -- --list-workspaces
-cargo run -p thoughtloom-render -- --search <term>
-cargo run -p thoughtloom-render -- --synthetic 100000   # Szene ohne Store
+cargo run -p kanvas-render -- --help
+cargo run -p kanvas-render -- --list-workspaces
+cargo run -p kanvas-render -- --search <term>
+cargo run -p kanvas-render -- --synthetic 100000   # Szene ohne Store
 ```
 
 ## Steuerung (Kurzfassung)

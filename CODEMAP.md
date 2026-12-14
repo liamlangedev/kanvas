@@ -11,17 +11,17 @@ Zum Bedienen: `lapwing-desktop/LERNEN.md`. Zum Warum: dort
 
 | Crate | Aufgabe |
 |---|---|
-| `thoughtloom-core` | Graph, SQLite-Store, CanvasSession, Mutationen, Rhai-Workflows |
-| `thoughtloom-kartei` | Lern-DB, FSRS, Karten gegen den Graph auflösen |
-| `thoughtloom-input` | Socket- und JSON-Vertrag zum Steno-Daemon |
-| `thoughtloom-render` | Fenster, GPU, UI, Eingabeintegration |
+| `kanvas-core` | Graph, SQLite-Store, CanvasSession, Mutationen, Rhai-Workflows |
+| `kanvas-kartei` | Lern-DB, FSRS, Karten gegen den Graph auflösen |
+| `kanvas-input` | Socket- und JSON-Vertrag zum Steno-Daemon |
+| `kanvas-render` | Fenster, GPU, UI, Eingabeintegration |
 
 Abhängigkeiten: `render` → `kartei` → `core`, `render` → `input`.
 `input` hängt an nichts außer `serde_json`.
 
 ## Wo was liegt
 
-### `thoughtloom-core`
+### `kanvas-core`
 
 | Datei | Aufgabe |
 |---|---|
@@ -34,23 +34,23 @@ Abhängigkeiten: `render` → `kartei` → `core`, `render` → `input`.
 | `workflow.rs` | Rhai: Engine, `WorkflowContext::drain`, `wf:<n>` |
 | `kernel.rs` | GUI-freie Operatoren |
 
-### `thoughtloom-kartei`
+### `kanvas-kartei`
 
 | Datei | Aufgabe |
 |---|---|
-| `db.rs` | Lern-DB (`.thoughtloom-data/kartei.sqlite3`), `KarteiStore::open_default` |
+| `db.rs` | Lern-DB (`.kanvas-data/kartei.sqlite3`), `KarteiStore::open_default` |
 | `fsrs.rs` | Grades, Scheduler |
 | `live.rs` | Karte live gegen den Graph auflösen, `revealed`/`hidden_oids` |
 | `model.rs`, `schema.rs` | Kartenschema |
 
-### `thoughtloom-input`
+### `kanvas-input`
 
 | Datei | Aufgabe |
 |---|---|
 | `message.rs` | Drahtformat: ein JSON-Objekt pro Zeile |
 | `link.rs` | `InputLink::connect_path`, `next_message`, `announce` |
 
-### `thoughtloom-render`
+### `kanvas-render`
 
 | Datei | Aufgabe |
 |---|---|
@@ -83,6 +83,6 @@ Abhängigkeiten: `render` → `kartei` → `core`, `render` → `input`.
 2. **Persistenz nur über den Writer.** Wer direkt in SQLite schreibt, umgeht die
    Transaktion und den Pending-Puffer.
 3. **`app.rs` ist groß.** Eine Änderung dort braucht `cargo test` und einen
-   echten Start (`./thoughtloom`), nicht nur Kompilieren.
+   echten Start (`./kanvas`), nicht nur Kompilieren.
 4. **Nichts doppelt dokumentieren.** Chords stehen in `chords.json`, nicht in
    Prosa. Wenn ein Dokument eine Liste wiederholt, veraltet sie.

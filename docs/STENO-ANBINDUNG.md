@@ -1,14 +1,14 @@
-# Steno-Anbindung: was thoughtloom von lapwing-desktop erwarten darf
+# Steno-Anbindung: was kanvas von lapwing-desktop erwarten darf
 
 Stand 2026-10-20. Dieses Dokument beschreibt den **Ist-Zustand der Anbindung**
 und die Regeln, an die sich neue Chords halten müssen. Es ändert keinen Code.
 
 **Voraussetzung:** die Firmware mit `STN_FN` (§1). Vorher sendet das Board `#`
-statt `Fn`, und kein Chord erreicht thoughtloom.
+statt `Fn`, und kein Chord erreicht kanvas.
 
 Grundlage: `lapwing-desktop/rust/lapwing-desktop/src/{gemini,input,main}.rs`,
-`lapwing-desktop/CONTRACTS.md`, `rust/thoughtloom-render/chords.json`,
-`rust/thoughtloom-render/src/chord_dispatcher.rs`.
+`lapwing-desktop/CONTRACTS.md`, `rust/kanvas-render/chords.json`,
+`rust/kanvas-render/src/chord_dispatcher.rs`.
 
 ---
 
@@ -25,13 +25,13 @@ pub struct Stroke { pub keys: Vec<String>, pub command: bool }
 Auf der Tastatur liegt `STN_FN` auf der unteren linken Daumentaste (Position 15
 der Keymap). `#` bleibt oben links und unten rechts.
 
-**Folge für thoughtloom:** `K-+W-` ist immer Text („request"). `Fn`+`K-+W-` ist
+**Folge für kanvas:** `K-+W-` ist immer Text („request"). `Fn`+`K-+W-` ist
 immer ein Befehl. Es gibt keinen Timeout, keinen Leader-Zustand und keine
 Modal-Erkennung mehr, die dazwischenraten könnte.
 
 ---
 
-## 2. Auflösungsreihenfolge im thoughtloom-Fenster
+## 2. Auflösungsreihenfolge im kanvas-Fenster
 
 ```
 Fn + Chord
@@ -41,10 +41,10 @@ Fn + Chord
   └─ sonst                                → OSD-Fehler „kein Befehl", niemals Text
 ```
 
-Die Reihenfolge ist bewusst so: **im thoughtloom-Fenster gewinnt `chords.json`**
+Die Reihenfolge ist bewusst so: **im kanvas-Fenster gewinnt `chords.json`**
 (CHORDS §8.2). Das ist die Regel, die dieses Dokument fortschreibt.
 
-### Wie der Daemon „thoughtloom" erkennt
+### Wie der Daemon „kanvas" erkennt
 
 Nicht mehr über WM_CLASS oder Fenstertitel, sondern über Identität: der
 Renderer meldet beim Verbinden
@@ -54,9 +54,9 @@ Renderer meldet beim Verbinden
 ```
 
 Der Daemon vergleicht diese ID mit dem fokussierten Fenster (`bspc query -N -n
-focused`), normalisiert Hex-Nullen und liefert `thoughtloom` nur bei Gleichheit.
-Die Meldung kommt aus `thoughtloom-input::InputLink::announce`, aufgerufen in
-`thoughtloom-render/src/input.rs` (`read_loop`) bei jedem Verbindungsaufbau, mit
+focused`), normalisiert Hex-Nullen und liefert `kanvas` nur bei Gleichheit.
+Die Meldung kommt aus `kanvas-input::InputLink::announce`, aufgerufen in
+`kanvas-render/src/input.rs` (`read_loop`) bei jedem Verbindungsaufbau, mit
 der X11-ID aus `raw-window-handle`.
 
 Ohne Meldung (Wayland, oder Client ohne Fenster) fällt der Daemon auf die alte
@@ -72,10 +72,10 @@ Gemessen gegen `config/lapwing.json` (63 Desktop-Chords) und `chords.json`
 kanonisch eindeutig.
 
 Zwischen den beiden Tabellen kollidieren **30 der 63 Desktop-Chords**. Im
-thoughtloom-Fenster gewinnt jeweils die thoughtloom-Bedeutung; der Desktop-Befehl ist
+kanvas-Fenster gewinnt jeweils die kanvas-Bedeutung; der Desktop-Befehl ist
 dort **nicht** erreichbar:
 
-| Desktop-Chord (mit `Fn`) | thoughtloom-Chord | Desktop-Aktion, die dort ausfällt |
+| Desktop-Chord (mit `Fn`) | kanvas-Chord | Desktop-Aktion, die dort ausfällt |
 |---|---|---|
 | `*FB` | `/steno-move-se` | pointer.zone.sw |
 | `*FG` | `/steno-move-sw` | pointer.zone.se |
@@ -101,7 +101,7 @@ dort **nicht** erreichbar:
 | `O*U` | `/steno-redo` | window.close |
 | `P` | `/steno-role-action` | global.ws.3 |
 | `S` | `/steno-role-statement` | global.ws.1 |
-| `ST` | `/steno-role-ziel` | system.thoughtloom |
+| `ST` | `/steno-role-ziel` | system.kanvas |
 | `SW` | `/steno-rel-causes` | system.terminal |
 | `T` | `/steno-role-question` | global.ws.2 |
 | `TW` | `/steno-rel-example` | system.browser |
@@ -115,7 +115,7 @@ Hex-Navigation** (`K`/`KP`/`KH`/`KW` mit und ohne `*`), die **Fokus-Richtungen**
 und `*U`.
 
 **Alle zehn Workspace-Chords kollidieren**, ebenso alle Fokus-Richtungen.
-Kollisionsfrei bleiben 33 der 63 Desktop-Chords. Was davon im thoughtloom-Fenster
+Kollisionsfrei bleiben 33 der 63 Desktop-Chords. Was davon im kanvas-Fenster
 wirklich nutzbar ist:
 
 | Familie | Chords | Aktion |
@@ -132,23 +132,23 @@ wirklich nutzbar ist:
 | Fenster-Größe | `SHR` `SKH` `STW` `TKP` | Ost, Nord, West, Süd |
 
 **Nicht** nutzbar sind dort: Workspace-Wechsel, Fokus-Richtung, Terminal/
-Browser/Thoughtloom öffnen, und `global.undo` (`*U`). Wer im Thoughtloom-Fenster
+Browser/Kanvas öffnen, und `global.undo` (`*U`). Wer im Kanvas-Fenster
 einen Desktop-Befehl braucht, hat also Zeiger, Ton, Fenster-Verschieben,
 Fenster-Größe, Launcher, Hilfe und Panik — aber keine Navigation.
 
 Das ist eine Entscheidung, die man kennen muss, keine Selbstverständlichkeit.
 Drei Wege, damit umzugehen:
 
-1. **So lassen.** Wer in thoughtloom arbeitet, arbeitet dort; Fensterwechsel macht
+1. **So lassen.** Wer in kanvas arbeitet, arbeitet dort; Fensterwechsel macht
    er mit der Maus oder `bspc` in einem Terminal. Die Regel bleibt einfach.
-2. **Desktop-Chords umbelegen**, sodass sie nicht mehr auf thoughtloom-Chords
+2. **Desktop-Chords umbelegen**, sodass sie nicht mehr auf kanvas-Chords
    fallen. Das ist Arbeit in `config/lapwing.json`, nicht in `chords.json`.
 3. **Vorrang umdrehen** (Desktop gewinnt). Davon ist abzuraten: dann wäre die
-   halbe thoughtloom-Navigation aus dem thoughtloom-Fenster unerreichbar, und der
+   halbe kanvas-Navigation aus dem kanvas-Fenster unerreichbar, und der
    Renderer könnte seine eigenen Chords nicht mehr auslösen.
 
 Die Vorrangregel selbst zu ändern ist der falsche Weg — sie schützt den
-thoughtloom-Fall. Wer die Kollisionen auflösen will, ändert eine der beiden
+kanvas-Fall. Wer die Kollisionen auflösen will, ändert eine der beiden
 Tabellen.
 
 ## 4. Regeln für neue Chords
@@ -183,7 +183,7 @@ und für `config/lapwing.json`.
 
 ## 5. Offener Punkt: die Modal-Marker im Fenstertitel
 
-`thoughtloom-render/src/app.rs` setzt weiterhin `" · Editor"`, `" · Suche"`,
+`kanvas-render/src/app.rs` setzt weiterhin `" · Editor"`, `" · Suche"`,
 `" · Befehl"` und `" · Karte"` in den Fenstertitel, und der Kommentar dort
 behauptet einen Vertrag mit `lapwing-desktop`:
 
@@ -198,7 +198,7 @@ veraltet und sollte beim nächsten Anfassen korrigiert werden — nicht weil
 etwas kaputt ist, sondern weil er einen Zusammenhang behauptet, den es nicht
 gibt.
 
-**Was daraus folgt:** Wer im thoughtloom-Editor sitzt und `Fn` drückt, löst den
+**Was daraus folgt:** Wer im kanvas-Editor sitzt und `Fn` drückt, löst den
 Chord aus — der Editor schützt nicht. Das ist die logische Konsequenz daraus,
 kein Zustand zu raten: der Daemon weiß nicht, ob ein Textfeld den Fokus hat,
 und der Renderer sagt es ihm nicht. Wenn dieses Verhalten stört, ist die
@@ -214,7 +214,7 @@ Kanonische Eindeutigkeit innerhalb `chords.json`:
 ```sh
 python3 - <<'PY'
 import json, collections
-c = json.load(open('rust/thoughtloom-render/chords.json'))['chords']
+c = json.load(open('rust/kanvas-render/chords.json'))['chords']
 # Genau die Ordnung aus chord_dispatcher::STENO_ORDER — Tastennamen, keine
 # Einzelzeichen. `-F` ist eine Taste, `F` allein gibt es nicht.
 ORDER = ["#","S-","T-","K-","P-","W-","H-","R-","A","O","*","E","U",
@@ -232,7 +232,7 @@ Kollisionen gegen die Desktop-Tabelle:
 ```sh
 LAPWING_DESKTOP_CONFIG=/path/to/lapwing.json python3 - <<'PY'
 import json, os
-c = json.load(open('rust/thoughtloom-render/chords.json'))['chords']
+c = json.load(open('rust/kanvas-render/chords.json'))['chords']
 d = json.load(open(os.environ['LAPWING_DESKTOP_CONFIG']))['chords']['global']
 ORDER = ["#","S-","T-","K-","P-","W-","H-","R-","A","O","*","E","U",
          "-F","-R","-P","-B","-L","-G","-T","-S","-D","-Z"]
@@ -300,14 +300,14 @@ still fehl, der Daemon arbeitet weiter (`fail-open`).
 ## 8. Was noch offen ist
 
 - **Firmware flashen.** Ohne `STN_FN` im laufenden Board sendet die Tastatur
-  `#` statt `Fn`; kein Chord erreicht thoughtloom. UF2 liegt in
+  `#` statt `Fn`; kein Chord erreicht kanvas. UF2 liegt in
   `../bunnyboard-ergo/firmware/bunnyboard_snipchu.uf2`.
 - **Modal-Marker-Kommentar** in `app.rs` korrigieren (siehe §5).
 - **`O` allein** hat keinen Wörterbucheintrag und tippt roh `O`. Kein Fehler,
-  nur eine Lücke im Lapwing-Stack; relevant, weil `Fn`+`O` im thoughtloom
+  nur eine Lücke im Lapwing-Stack; relevant, weil `Fn`+`O` im kanvas
   `/steno-free question` ist.
 - **Wayland.** Ohne X11 gibt es keine Fenster-ID; dort greift weiterhin die
   WM_CLASS-Heuristik.
 - **Kollisionen aus §3.** Solange die acht Chords in beiden Tabellen stehen,
-  ist der Desktop-Befehl im thoughtloom-Fenster unerreichbar. Bewusst offen; die
+  ist der Desktop-Befehl im kanvas-Fenster unerreichbar. Bewusst offen; die
   Entscheidung gehört zu dem Schritt, in dem die Tabellen geschnitten werden.

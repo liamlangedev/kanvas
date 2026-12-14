@@ -2,7 +2,7 @@ from pathlib import Path
 import json, os, re
 root = Path(__file__).resolve().parent.parent
 doc = (root / 'docs/STENO-ANBINDUNG.md').read_text()
-c = json.loads((root / 'rust/thoughtloom-render/chords.json').read_text())['chords']
+c = json.loads((root / 'rust/kanvas-render/chords.json').read_text())['chords']
 config = os.environ.get('LAPWING_DESKTOP_CONFIG')
 if not config:
     raise SystemExit('Set LAPWING_DESKTOP_CONFIG to the external daemon\'s lapwing.json')

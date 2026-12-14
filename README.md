@@ -1,223 +1,240 @@
-![kanvas — A spatial canvas for thinking, linking, and recall.](assets/kanvas.png)
-
 <p align="center">
-  <img src="https://img.shields.io/badge/status-frozen%20development%20snapshot-6d5dfc?style=flat-square" alt="Frozen development snapshot">
-  <img src="https://img.shields.io/badge/rust-2024%20workspace-dea584?style=flat-square&logo=rust&logoColor=white" alt="Rust workspace">
-  <img src="https://img.shields.io/badge/license-MIT-2ea44f?style=flat-square" alt="MIT license">
-  <img src="https://img.shields.io/badge/network-local--first-111827?style=flat-square" alt="Local first">
+  <img src="assets/hero.png" alt="kanvas: a spatial canvas for thinking, linking and recall" width="100%">
 </p>
 
-> **Frozen snapshot.** Development has stopped. This is the last working tree, published as a single commit for study and reuse. No releases or support are planned.
+<p align="center">
+  <img src="https://img.shields.io/badge/rust-stable-dea584?style=flat-square&logo=rust&logoColor=white" alt="Rust stable">
+  <img src="https://img.shields.io/badge/gpu-wgpu-83a598?style=flat-square" alt="wgpu">
+  <img src="https://img.shields.io/badge/storage-SQLite-fabd2f?style=flat-square&logo=sqlite&logoColor=white" alt="SQLite">
+  <img src="https://img.shields.io/badge/recall-FSRS--6-8ec07c?style=flat-square" alt="FSRS-6">
+  <img src="https://img.shields.io/badge/license-MIT-b8bb26?style=flat-square" alt="MIT license">
+  <img src="https://img.shields.io/badge/status-frozen-a89984?style=flat-square" alt="Frozen">
+</p>
 
-[![Watch kanvas: the canvas in motion, from selecting an orbital system to reviewing a graph region.](assets/canvas-demo.gif)](assets/e-ring-canvas.png)
+<p align="center">
+  <b>Think wide on an infinite canvas. Recall dense from the same graph.</b><br>
+  A local-first desktop app in Rust: notes on a GPU-rendered canvas, typed relations between them,<br>
+  and spaced repetition that quizzes you on regions of your own graph.
+</p>
 
-<p align="center"><a href="assets/e-ring-canvas.png">Full-resolution canvas</a> · <a href="#visual-tour">Visual tour</a> · <a href="#quick-start">Quick start</a> · <a href="#architecture">Architecture</a></p>
+<p align="center">
+  <a href="#-see-it-move">Demo</a> ·
+  <a href="#-features">Features</a> ·
+  <a href="#-the-visual-language">Visual language</a> ·
+  <a href="#-quick-start">Quick start</a> ·
+  <a href="#-architecture">Architecture</a>
+</p>
 
-## Visual tour
+---
 
-### Map a question
+## 🎬 See it move
 
-How long is a year on each planet? Start with a question, group planets by composition, then follow every branch to its orbital period. These square notes and right-angle edges use the same Gruvbox colors as the renderer.
+<p align="center">
+  <a href="assets/e-ring-canvas.png"><img src="assets/canvas-demo.gif" alt="kanvas in motion: navigating a canvas about Saturn, its moons and its rings" width="100%"></a>
+</p>
 
-[![The eight planets arranged in three groups. Squared, orthogonal links connect each orbital period to the original question.](assets/orbits.png)](assets/orbits.png)
+<p align="center"><sub>Real capture of the Rust desktop app. Click for the full-resolution canvas. The UI labels are German.</sub></p>
 
-### Every relation has its own edge
+Most note apps force your thinking into a list or a tree. kanvas gives every thought a place in space, lets you say *how* two thoughts relate, and then turns any region of that map into a flashcard. Building the map and learning it happen in the same place.
 
-The graph supports ten real predicates. Their arrows, markers and colors come from the renderer’s relation styles.
+## ✨ Features
 
-[![Ten relationship diagrams show each implemented edge predicate with its direction, marker, and Gruvbox color.](assets/relations.png)](assets/relations.png)
+<table>
+<tr>
+<td width="50%" valign="top">
 
-### Nine note roles
+### 🗺️ Canvas
+- Zoomable, pannable workspaces with a persistent camera
+- Notes with **9 roles** and **10 typed relations**
+- Move, resize, connect, copy, cut, paste and undo everything
+- Rectangle selection and hit testing via a spatial grid
+- Bookmarks, fit-to-content, cursor-centred zoom
+- Images as first-class canvas objects
 
-Role names are persisted in each canvas note. Frame colors match the actual role palette.
+</td>
+<td width="50%" valign="top">
 
-[![Nine squared Gruvbox notes show the supported roles: statement, question, axiom, action, definition, code, evidence, goal and decision.](assets/roles.png)](assets/roles.png)
+### 🧠 Recall
+- Separate learning database, never mixed with the graph
+- **FSRS-6** scheduling with full review history
+- **Region cards**: hide part of the map and rebuild it from memory
+- **Question cards**: a question note linked to its answer note
+- Cards resolve *live*: edit the graph and the card follows
 
-### Two card types, four review ratings
+</td>
+</tr>
+<tr>
+<td width="50%" valign="top">
 
-Region cards have two display forms; question cards connect a question note to an answer note. `Again`, `Hard`, `Good` and `Easy` are FSRS review ratings, not separate card types.
+### ⚡ Engine
+- `wgpu` renderer with batched instance draws
+- Spatial culling, so only what's on screen gets drawn
+- Glyph atlas for text, GPU textures for images
+- Synthetic scene mode for stress-testing huge graphs
 
-[![Squared Gruvbox diagrams show region and question cards, both region display modes and their actual note links.](assets/cards.png)](assets/cards.png)
+</td>
+<td width="50%" valign="top">
 
-[![FSRS rating choices Again, Hard, Good and Easy with their recall meaning.](assets/ratings.png)](assets/ratings.png)
+### 🔒 Local-first
+- Everything lives in SQLite files next to the app
+- FTS5 full-text search mapped back to canvas positions
+- Rhai workflows for structured edits, no AI in the write path
+- No account, no server, no telemetry
 
-The canvas and review screenshots are captures of the Rust desktop app. Other panels are hand-built illustrations of the relations, note roles and review-card behavior implemented in this snapshot. All examples use original, nonpersonal data. The interface in the app captures is German; the overview panels are English. The sample databases are not included.
+</td>
+</tr>
+</table>
 
-## What kanvas is
+## 📸 Recall, in the real app
 
-kanvas is a local desktop workspace for spatial notes:
+Select a region and make it a card. kanvas hides the answer note, you reconstruct it in your head, reveal it and rate yourself.
 
-- notes live on a zoomable canvas instead of a linear list;
-- relations make connections visible and editable;
-- SQLite stores the graph, workspaces, placements, events, and full-text index;
-- a separate FSRS-based card layer turns selected graph regions into recall sessions;
-- Rhai workflows can create structured operations without putting an AI in the write path;
-- imported images can appear as canvas objects;
-- the renderer is built around batched GPU drawing and spatial culling for large scenes;
-- an optional JSON-lines UNIX-socket protocol accepts strokes from an external stenography daemon.
+<table>
+<tr>
+<td width="50%"><img src="assets/e-ring-question.png" alt="Card prompt: the answer note is hidden as an empty block"></td>
+<td width="50%"><img src="assets/e-ring-answer.png" alt="Card revealed: the note reads 'The E ring: some ice grains escape the moon and orbit Saturn instead.'"></td>
+</tr>
+<tr>
+<td align="center"><sub><b>Prompt</b>: the note is covered</sub></td>
+<td align="center"><sub><b>Revealed</b>: rate it Again, Hard, Good or Easy</sub></td>
+</tr>
+</table>
 
-The design goal was a loop between **wide thinking** (placing, moving, and connecting ideas) and **dense recall** (reconstructing selected relations from memory). The application stays local and does not require an online service or an AI provider.
+## 🎨 The visual language
 
-## Architecture
+### Every edge says what it means
 
-![kanvas architecture](assets/kanvas-architecture.svg)
+Relations are not just lines. Each predicate has its own colour, marker and direction, ported 1:1 from the renderer's edge table (`kanvas-render/src/edges.rs`), so you can read a canvas without hovering anything.
 
-This public repository contains the last development snapshot, as a Rust workspace with four implementation crates:
+<p align="center"><img src="assets/relations.png" alt="The ten edge predicates: child, part of, alternative, relates, causes, pipeline, because, example, conflicts, replaces" width="100%"></p>
 
-| Crate | Role |
-| --- | --- |
-| `thoughtloom-core` | SQLite graph access, models, canvas session, spatial grid, mutations, undo, search, and workflow execution |
-| `thoughtloom-kartei` | Learning database, FSRS-6 scheduling, card sets, and live resolution against the graph |
-| `thoughtloom-input` | JSON-lines input contract over a UNIX socket |
-| `thoughtloom-render` | `winit` window, `wgpu` renderer, text, images, canvas interaction, command line, and card UI |
+### Nine roles for notes
 
-Kanvas is the public project name. Frozen Rust crate names and the executable keep their implementation names.
+A question looks different from an axiom, and a decision looks different from a piece of evidence. Background and frame colours come straight from `kanvas-render/src/color.rs`.
 
-## Current capabilities
+<p align="center"><img src="assets/roles.png" alt="The nine note roles: statement, question, axiom, action, definition, code, evidence, goal, decision" width="100%"></p>
 
-### Canvas and graph
+### A canvas in practice
 
-- workspaces with a persistent camera pose;
-- typed notes, roles, relations, and directed edges;
-- move, resize, edit, create, connect, copy, cut, paste, and delete operations;
-- undo and redo through the canvas session;
-- rectangular selection and hit testing through a spatial grid;
-- camera pan, cursor-centered zoom, fit-to-content, and bookmarks;
-- SQLite FTS5 search with results mapped back to canvas positions.
+One question, three groups, eight answers, all linked with `sys:child`:
 
-### Learning layer
+<p align="center"><img src="assets/orbits.png" alt="Example canvas: how long is a year on each planet, grouped into rocky planets, gas giants and ice giants" width="100%"></p>
 
-- a separate learning database so graph content and review state do not share a write path;
-- FSRS-6 scheduling with grades and review history;
-- manually defined card prompts and sets;
-- cards that resolve live against graph nodes and visible relations;
-- a canvas-oriented card view instead of a forced front/back note format.
+### From map to memory
 
-### Workflows and media
+<p align="center"><img src="assets/recall.png" alt="Region cards in kontext and gegend form, question cards, and the four FSRS ratings" width="100%"></p>
 
-- Rhai workflow scripts bundled as examples;
-- workflow persistence beside the store;
-- image import by content hash;
-- GPU-backed display for supported raster formats;
-- explicit mutation and writer boundaries so UI state is not silently written through a second database path.
+## 🚀 Quick start
 
-### Performance direction
-
-The renderer keeps scene data in flat instance lists, uses a spatial grid for culling and hit testing, and renders through batched GPU passes. The repository includes a synthetic scene mode for testing large node counts without a user database.
-
-## Quick start
-
-### Requirements
-
-- Rust stable with Cargo;
-- a desktop environment supported by `winit` and a graphics backend supported by `wgpu`;
-- Linux users need the normal windowing and input libraries for their chosen desktop session;
-- optional: a compatible external input daemon if the stenography socket is used.
-
-The snapshot was developed on Linux. Windows and macOS support were not validated before development stopped.
-
-### Build and run
+**Requirements:** stable Rust with Cargo, and a desktop supported by `winit` and `wgpu`. Developed on Linux. Windows and macOS were never tested.
 
 ```bash
+git clone https://github.com/liamlangedev/kanvas
+cd kanvas
+
+# run the test suite
 cargo test --manifest-path rust/Cargo.toml --workspace
-cargo build --manifest-path rust/Cargo.toml --release
-./thoughtloom --synthetic 20
+
+# launch with a synthetic scene (no database needed)
+./kanvas --synthetic 20
+
+# or open your own store
+./kanvas --store /path/to/store.sqlite3
 ```
 
-`./thoughtloom` is the frozen snapshot’s existing local launcher. The Rust workspace, crates, and binary keep their implementation names.
+`./kanvas` is a small wrapper that builds the current checkout in release mode before launching, so you never run a stale binary.
 
 ```bash
-./thoughtloom --store /path/to/store.sqlite3
+./kanvas --help               # all options
+./kanvas --list-workspaces    # what's in the store
+./kanvas --search "phrase"    # full-text search from the shell
 ```
 
-The root wrapper builds the current checkout before launching the renderer. The default data directory is local to the checkout and is ignored by Git. Do not put personal databases or imported media into a commit.
+<details>
+<summary><b>Where does my data go?</b></summary>
 
-Useful command-line probes:
+<br>
 
-```bash
-./thoughtloom --help
-./thoughtloom --list-workspaces
-./thoughtloom --search "some phrase"
+By default everything lives next to the checkout (and is ignored by Git):
+
+```text
+.kanvas-data/
+├── store.sqlite3          graph, objects, relations, placements, search index
+├── kartei.sqlite3         cards, sets, scheduling, review history
+├── store.workflows.json   persisted workflows
+└── media/                 imported files, named by SHA-256
 ```
 
-### Optional stenography input
+The graph is read through a read-only connection. All edits are collected by the canvas session and applied by a single writer in one transaction.
 
-The renderer does not own a keyboard device. An external daemon can send one JSON object per line through `$XDG_RUNTIME_DIR/thoughtloom-input.sock`:
+</details>
+
+<details>
+<summary><b>Optional: stenography input</b></summary>
+
+<br>
+
+kanvas can take chord strokes from an external stenography daemon, one JSON object per line over a UNIX socket at `$XDG_RUNTIME_DIR/kanvas-input.sock`:
 
 ```json
 {"t":"stroke","keys":["K-","W-"]}
 ```
 
-Use `--input-socket PATH` to override the socket. The protocol is optional; the canvas works without it. The original development setup used a separate Lapwing-based daemon and an X11-specific focus handoff. That integration is documented in [`docs/STENO-ANBINDUNG.md`](docs/STENO-ANBINDUNG.md), but it is not bundled here.
+Override the path with `--input-socket PATH`. The canvas works fine without it. The original setup used a Lapwing-based daemon and an X11-specific focus handoff, which is documented in [`docs/STENO-ANBINDUNG.md`](docs/STENO-ANBINDUNG.md) but not bundled.
 
-## Data model
+</details>
 
-Relative to the renderer's working directory, the default local data directory contains two SQLite databases and optional media:
+## 🏗️ Architecture
 
-```text
-.thoughtloom-data/
-├── store.sqlite3       graph, objects, relations, placements, search index
-├── kartei.sqlite3      cards, sets, scheduling, review history
-├── store.workflows.json
-└── media/              imported files addressed by SHA-256
-```
+<p align="center"><img src="assets/architecture.png" alt="Architecture: kanvas-render on top of kanvas-core, kanvas-kartei and kanvas-input" width="100%"></p>
 
-The graph reader uses a read-only database connection. Mutations are collected by the canvas session and applied by one writer in a transaction. This separation was a deliberate consistency boundary in the snapshot.
-
-## Repository map
+| Crate | What it does |
+| --- | --- |
+| [`kanvas-core`](rust/kanvas-core) | SQLite graph, models, canvas session, spatial grid, mutations, undo, search, Rhai workflows |
+| [`kanvas-kartei`](rust/kanvas-kartei) | Learning database, FSRS-6 scheduling, card sets, live resolution against the graph |
+| [`kanvas-input`](rust/kanvas-input) | JSON-lines input protocol over a UNIX socket |
+| [`kanvas-render`](rust/kanvas-render) | `winit` window, `wgpu` renderer, text, images, interaction, command line, card UI |
 
 ```text
 kanvas/
-├── rust/
-│   ├── thoughtloom-core/       graph and canvas kernel
-│   ├── thoughtloom-kartei/     recall and FSRS
-│   ├── thoughtloom-input/      socket protocol
-│   └── thoughtloom-render/     desktop application
-├── workflows/              example Rhai workflows
-├── tools/                  documentation and headless smoke checks
-├── docs/                   integration notes
-├── ARCHITEKTUR.md          detailed internal architecture
-└── CODEMAP.md              source orientation
+├── kanvas              launcher (builds, then runs)
+├── rust/               Cargo workspace with the four crates
+├── workflows/          example Rhai workflows
+├── tools/              smoke checks, steno tooling, README art generator
+├── docs/               integration notes
+├── ARCHITEKTUR.md      deep dive into the internals (German)
+└── CODEMAP.md          where to find what in the source (German)
 ```
 
-<p><img src="assets/kanvas-mark.svg" width="36" alt="Kanvas mark"></p>
-For a closer look, see the [architecture notes](ARCHITEKTUR.md) and [source map](CODEMAP.md) (both in German).
+## 🧊 Status
 
-## Known limitations
+kanvas is a **frozen snapshot**. Development has stopped, and there are no releases, installers or support. The code is here to read, learn from, fork and continue.
 
-This is a development state, not a polished distribution:
+Known boundaries:
 
-- no packaged installers or signed binaries;
-- no supported release matrix for operating systems or GPU drivers;
-- the external stenography daemon is not included;
-- the input integration was designed around a Linux/X11 workflow and needs platform work for broader portability;
-- SVG was intentionally not part of the image import path;
-- image support must be checked against the enabled decoder features in `rust/thoughtloom-render/Cargo.toml`;
-- the real UI was only validated in the original development environment;
-- the project has no active maintainer commitment.
+- no packaged binaries and no tested OS/GPU matrix
+- the steno daemon is external and the input path assumes Linux/X11
+- images display as PNG, JPEG, GIF and BMP; WebP is accepted on import but its decoder is not enabled, SVG is excluded on purpose
+- the UI was only validated in its original development environment
 
-These are boundaries of the snapshot, not a roadmap.
+If you pick it up, start with the store contract, the single-writer boundary and the renderer input path in [`ARCHITEKTUR.md`](ARCHITEKTUR.md).
 
-## Why publish a frozen snapshot?
+<details>
+<summary><b>Regenerating the README graphics</b></summary>
 
-The private development history included planning notes, local integration assumptions, and intermediate work. This public repository starts with one clean commit so the implementation is inspectable without publishing that private history or local environment.
+<br>
 
-The original private repositories remain unchanged. The public history begins with this snapshot.
+The diagrams are generated from code, using the renderer's real colours and edge markers:
 
-## Contributing and reuse
+```bash
+python3 tools/readme-art/gen.py assets/src
+bash tools/readme-art/render.sh assets/src assets   # needs headless Chromium
+```
 
-Pull requests and forks are welcome for study or independent continuation, but there is no active upstream development process. If you continue the code, start by checking the store contract, the writer boundary, the renderer input path, and the platform assumptions in the architecture documents.
+</details>
 
-Please avoid committing:
+## 📄 License
 
-- local SQLite stores or imported media;
-- editor settings and agent instructions;
-- absolute home-directory paths;
-- credentials, tokens, or private keys;
-- generated `target/` output.
+[MIT](LICENSE). No warranty, no compatibility promises.
 
-## License
-
-Released under the MIT License. See [`LICENSE`](LICENSE).
-
-The published repository is a cleaned snapshot of private development work. It carries no warranty and no promise of compatibility with other projects.
+<p align="center"><sub>Built with Rust, wgpu and too many sticky notes.</sub></p>
